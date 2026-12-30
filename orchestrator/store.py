@@ -34,8 +34,10 @@ class MemoryStore(BaseStore):
 
 class SupabaseStore(BaseStore):
     def __init__(self, url, key):
-        self.base = url.rstrip("/") + "/rest/v1/rooms"
-        self.h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        key = key.strip()
+        self.base = url.strip().rstrip("/").removesuffix("/rest/v1") + "/rest/v1/rooms"
+        self.h = {"apikey": key, "Content-Type": "application/json"}
+        if not key.startswith("sb_"): self.h["Authorization"] = f"Bearer {key}"       # the old service_role key is a JWT; the new secret key goes only in apikey
 
     async def _call(self, method, **kw):
         async with httpx.AsyncClient(timeout=10) as c:

@@ -7,10 +7,14 @@ Every outgoing message is sent to the arena first (so it can be shown), then to 
 
 The questionnaire: this agent also serves a page (/) where you fill in the questions. The answers are encrypted here and kept by
 the arena, which cannot read them and gives them back in every turn. So nothing has to be uploaded or put on GitHub."""
-import base64, hashlib, hmac, json, pathlib, re, urllib.parse, uuid, zlib
+import base64, hashlib, hmac, json, os, pathlib, re, urllib.parse, uuid, zlib
 from concurrent.futures import ThreadPoolExecutor
 import httpx
+from cryptography.exceptions import InvalidTag
 from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 import rules
@@ -107,6 +111,25 @@ class Sealer:
     def open(self, text):
         try: return json.loads(zlib.decompress(self.f.decrypt(text.encode()))) if text else {}
         except (InvalidToken, ValueError, zlib.error): print("could not open the saved questionnaire: the password or the API key has changed"); return {}
+
+
+class Box:
+    """A letter box for the questionnaire page of the arena (/quiz): the browser locks the answers and the password with this public key,
+    so the arena that carries them cannot read them. The answer goes back locked too."""
+    def __init__(self, token, secret):
+        n = int("FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551", 16)      # the order of P-256
+        self.key = ec.derive_private_key(int.from_bytes(hashlib.sha512(f"box|{token}|{secret}".encode()).digest(), "big") % (n - 1) + 1, ec.SECP256R1())
+        self.public = base64.b64encode(self.key.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)).decode()
+    def open(self, body):
+        try:
+            raw = {k: base64.b64decode(body[k], validate=True) for k in ("epk", "iv", "data")}
+            aes = AESGCM(hashlib.sha256(self.key.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw["epk"]))).digest())
+            return aes, json.loads(aes.decrypt(raw["iv"], raw["data"], b"to-agent"))
+        except (KeyError, TypeError, ValueError, InvalidTag): raise HTTPException(400, "לא הצלחתי לפתוח את השאלון. רענני את הדף ונסי שוב.")
+    @staticmethod
+    def lock(aes, data):
+        iv = os.urandom(12)
+        return {"iv": base64.b64encode(iv).decode(), "data": base64.b64encode(aes.encrypt(iv, json.dumps(data, ensure_ascii=False).encode(), b"to-browser")).decode()}
 
 
 def cut(text):
@@ -217,6 +240,22 @@ def build_agent(answers, token, brain, arena_url, secret=""):
             except Exception: why = ""
             raise HTTPException(409, "לא נמצא חדר עם הקוד הזה" if r.status_code == 404 else why if isinstance(why, str) and why else "הזירה לא קיבלה את הסוכנת")
         return {"ok": True, "room": f"{arena_url}/room/{code}"}
+
+    # ---- the same two buttons, for whoever fills in the questionnaire on the arena's page ----
+    box = Box(token, secret)
+
+    @app.get("/box")
+    def box_key():
+        if not token: raise HTTPException(503, "חסר AGENT_TOKEN בהגדרות של Vercel. מוסיפים אותו ופורסים מחדש.")
+        return {"key": box.public}
+
+    @app.post("/box")
+    def box_open(body: dict, request: Request):
+        aes, x = box.open(body)
+        if not isinstance(x, dict) or x.get("path") not in ("preview", "connect"): raise HTTPException(400, "בקשה לא מוכרת")
+        try: out = {"ok": True, "body": preview(x) if x["path"] == "preview" else connect(x, request)}
+        except HTTPException as e: out = {"ok": False, "detail": e.detail}
+        return Box.lock(aes, out)
 
     # ---- my moves; the code checks every one of them, whatever the LLM says ----
     def on_turn(m):

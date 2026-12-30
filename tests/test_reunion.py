@@ -124,9 +124,10 @@ def test_rooms_and_pages():
     assert c.get(f"/api/rooms/{d['code']}/agent-spec.json").status_code == 200 and c.get("/api/rooms", headers=H).status_code == 200
 
 def test_both_sites_share_the_same_knitting():
-    for f in ("knit.js", "robots.js", "font.css"):
+    for f in ("knit.js", "robots.js", "font.css", "questions.json", "quiz.html"):
         assert (ROOT / "orchestrator" / f).read_bytes() == (ROOT / "student-agent" / f).read_bytes()
-        assert c.get("/" + f).status_code == 200 and TestClient(ra.build_agent({}, "t", rules, "")).get("/" + f).status_code == 200
+        if f != "quiz.html": assert c.get("/" + f).status_code == 200 and TestClient(ra.build_agent({}, "t", rules, "")).get("/" + f).status_code == 200
+    assert c.get("/quiz").text == TestClient(ra.build_agent({}, "t", rules, "")).get("/").text
 
 def test_simultaneous_changes_are_not_lost():
     s = MemoryStore()
@@ -186,7 +187,7 @@ def test_code_limits_win_over_a_bad_brain(monkeypatch):
     assert all("memory" not in x[0] for x in sent[1:])                                  # the card goes only to the arena
     assert turn("choose")[0]["topic"] in a.topic["offered"]
     assert turn("debate")[1]
-    assert 0 <= turn("vote")[0]["option"] < 3
+    assert 0 <= turn("vote")[0]["option"] < len(a.options())   # a twist may add a fourth option
 
 def test_grab_is_answered_only_if_the_arena_knows_it(monkeypatch):
     a = arena(5); chair = until(a, "choose")[0]["agent"]; me = until(a, "debate")[0]["agent"]; to = next(k for k in a.st["stage"] if k != me)
@@ -343,3 +344,40 @@ def test_the_teacher_has_her_own_opening():
     a = arena(3); k = wake(a)[0]; b = a.briefing(k["agent"], "http://a", k); b["sealed"] = ""
     room = lambda x: brain.system_prompt(ra.Room(b, ra.clean_answers({**ANSWERS, **x}), ra.Sealer("t", "k")))
     assert "שלימדת לפני 80 שנה" in room({"teacher": "1"}) and "שלמדת איתן לפני 80 שנה" in room({})
+
+
+def test_locked_envelope_opens_only_at_her_agent():
+    import base64, hashlib
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    e = lambda b: base64.b64encode(b).decode()
+    brain_ = type("B", (), {"sample": staticmethod(lambda *a: ["אחת", "שתיים"])}); mine = agent_for(brain_); other = TestClient(ra.build_agent(ANSWERS, "tok2", brain_, "", secret="k"))
+    pub = mine.get("/box").json()["key"]; assert pub == agent_for(brain_).get("/box").json()["key"] != other.get("/box").json()["key"]
+    me = ec.generate_private_key(ec.SECP256R1()); aes = AESGCM(hashlib.sha256(me.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(pub)))).digest())
+    def box(path="preview", password="tok"):
+        return {"epk": e(me.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)), "iv": e(b"1" * 12), "data": e(aes.encrypt(b"1" * 12, __import__("json").dumps({"path": path, "password": password, "answers": ANSWERS}).encode(), b"to-agent"))}
+    def read(r): d = r.json(); return __import__("json").loads(aes.decrypt(base64.b64decode(d["iv"]), base64.b64decode(d["data"]), b"to-browser"))
+    assert read(mine.post("/box", json=box())) == {"ok": True, "body": {"messages": ["אחת", "שתיים"]}}
+    assert read(mine.post("/box", json=box(password="no")))["ok"] is False and mine.post("/box", json=box("a2a")).status_code == 400
+    assert other.post("/box", json=box()).status_code == 400 and mine.post("/box", json={"epk": "x"}).status_code == 400 and mine.post("/box", json={**box(), "epk": e(b"4" * 65)}).status_code == 400
+
+def test_arena_carries_envelopes_only_to_public_sites(monkeypatch):
+    monkeypatch.delenv("ARENA_ALLOW_HTTP")
+    for bad in ("http://a.vercel.app", "https://127.0.0.1", "localhost", "https://10.0.0.1/x", "https://a.internal", "https://u@a.com", "https://a.com:8080", "", "https://[::1]", "https://[x"):
+        assert c.post("/api/box/key", json={"url": bad}).status_code == 400, bad
+    assert appmod._check_url(" my-agent.vercel.app/ ") == "https://my-agent.vercel.app" == appmod._check_url("https://my-agent.vercel.app/x?y=1")
+    assert c.post("/api/box", json={"url": "https://a.vercel.app", "epk": 1}).status_code == 400
+
+
+def test_both_kinds_of_supabase_keys():
+    from orchestrator.store import SupabaseStore
+    new, old = SupabaseStore("https://x.supabase.co/", "sb_secret_abc\n"), SupabaseStore("https://x.supabase.co/rest/v1/", "eyJabc")
+    assert new.h["apikey"] == "sb_secret_abc" and "Authorization" not in new.h and old.h["Authorization"] == "Bearer eyJabc" and new.base == old.base == "https://x.supabase.co/rest/v1/rooms"
+
+
+def test_offline_questionnaire_is_up_to_date():
+    import importlib.util, pathlib
+    root = pathlib.Path(__file__).parent.parent; spec = importlib.util.spec_from_file_location("make_offline", root / "tools" / "make_offline.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    page = m.OUT.read_text(encoding="utf-8")
+    assert page == m.make() and "://" not in page and "/font.css" not in page and "<script src" not in page      # nothing is loaded from outside

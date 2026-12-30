@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>השאלון של הסוכנת שלי</title>
+<link href="/font.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--n:#232a63;--ink:#1b1f4d;--w:#fff8ef;--r:#e2506a;--y:#ffc545;--t:#35a79c;--l:#ece2ff;--p:#f7a8c4}
+*{box-sizing:border-box;min-width:0}body{margin:0;background-color:var(--n);color:var(--w);font:17px/1.55 "Playpen Sans Hebrew",Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Playpen Sans Hebrew",Arial,sans-serif;font-weight:800;line-height:1.15;margin:0}a{color:inherit}[hidden]{display:none!important}
+.w{max-width:1180px;margin:auto;padding-inline:16px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+canvas{display:block}.k{overflow:hidden;width:100%}
+.tag{background:var(--w);color:var(--ink);outline:2px dashed var(--r);outline-offset:-7px;padding:16px 20px}
+button,select{font:700 17px "Playpen Sans Hebrew",Arial,sans-serif;min-height:48px;padding:8px 22px;border:0;border-radius:0;outline:2px dashed var(--ink);outline-offset:-6px;background:var(--y);color:var(--ink);cursor:pointer}button.b,select{background:var(--p)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>
+#in{display:grid;gap:10px;margin-block:18px;max-width:none}#in p{margin:0;max-width:75ch}
+#bl{display:grid;grid-template-columns:repeat(9,1fr);max-width:900px;margin:0 auto;padding:0 0 26px;gap:3px}
+#bl button{all:unset;cursor:pointer;display:block;position:relative}#bl img{display:block;width:100%}
+#bl b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(16px,3.4vw,30px) "Playpen Sans Hebrew",Arial;color:var(--w)}
+#bl [aria-current=step]{box-shadow:0 0 0 4px var(--y);z-index:1}#bl button:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:2}
+#bl .new img{animation:kn .8s steps(15)}@keyframes kn{from{clip-path:inset(0 0 100% 0)}}
+main{background:var(--l);color:var(--ink);padding-block:0 48px;min-height:60vh}main .w{max-width:860px;padding-top:26px}
+h2{font-size:clamp(26px,4.4vw,38px);max-width:26ch}h2:focus{outline:0}
+.h{margin:8px 0 20px;max-width:64ch}
+label{display:block;font-weight:700;margin-bottom:14px}
+input[type=text],input[type=password],textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;font:17px/1.5 "Playpen Sans Hebrew",Arial,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0}
+textarea{min-height:120px;resize:vertical}::placeholder{color:var(--ink);opacity:.62}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 18px}
+fieldset{border:0;padding:0;margin:0 0 26px}legend{font-weight:700;padding:0;margin-bottom:6px}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
+.o{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;padding:10px 14px;background:#fff;cursor:pointer;min-height:48px;outline:2px dashed transparent;outline-offset:-5px}
+.o:has(:checked){background:var(--y);outline-color:var(--ink);font-weight:700}.o:has(:focus-visible){box-shadow:0 0 0 3px var(--t)}
+.o input{accent-color:var(--ink);width:19px;height:19px;flex:none;margin:0}
+.add{margin-top:12px}.add small{display:block;font-weight:400;font-size:15px}
+.s{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-bottom:14px;font-weight:400}
+.s span:nth-child(2){text-align:end}.s input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--r)}.s.no input{opacity:.45}
+nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}#need{font-weight:700;color:#a3203c;margin:4px 0 0}
+#smp p{background:#fff;padding:10px 14px;margin:0 0 10px}#ok{font-weight:700}
+summary{cursor:pointer;font-weight:700}#imp{background:#fff;padding:12px 16px;margin-bottom:24px}#imp[open] summary{margin-bottom:10px}#code,#paste{font:14px/1.4 Consolas,monospace;direction:ltr;word-break:break-all}
+.n{font-size:15px;margin-top:26px;max-width:70ch}
+</style>
+<header><h1 class="vh">מי תהיי בשנת 2106?</h1><div class="k"><canvas id="hero" aria-hidden="true"></canvas></div>
+<div class="w"><div class="tag" id="in"><p><span id="cnt"></span>רובן בלחיצה, והמילוי לא אמור לקחת יותר מ-15 דקות. כדאי להשקיע ולענות בתשומת לב, כדי שנוכל להכין לך פרופיל לעוד 80 שנה.</p>
+<p><b>טיפ:</b> גם בשאלות של בחירה אפשר להוסיף משפט משלך. כל משפט שתוסיפי יהפוך את הסוכנת שלך לדומה לך יותר.</p>
+<p>כל תשובה סורגת עוד תמונה בפסיפס.</p></div>
+<div id="bl" role="group" aria-label="השאלות, ריבוע סרוג לכל שאלה"></div></div></header>
+<main><div class="k"><canvas id="edge" aria-hidden="true"></canvas></div><div class="w"><div class="tag" id="who" hidden><p><b id="whon"></b></p><nav><button type="button" id="yes">כן, להמשיך</button><button type="button" class="b" id="nope">לא, למחוק ולהתחיל חדש</button></nav></div><details id="imp"><summary>מילאת את השאלון בקובץ? להדביק כאן את התשובות</summary><label>הקוד שהעתקת בסוף הקובץ<textarea id="paste" autocomplete="off" spellcheck="false" placeholder="REUNION2106..."></textarea></label><nav><button type="button" id="load">להכניס את התשובות</button></nav><p id="ln" role="status"></p></details><form id="f" novalidate></form>
+<section id="r" hidden><h2 tabindex="-1" id="rt">הפסיפס מוכן</h2><p class="h" id="miss"></p>
+<div id="off" hidden><h2>נשאר רק לשמור</h2><p class="h">התשובות שלך הפכו לקוד אחד ארוך. מעתיקים אותו ושומרים, למשל במייל שאת שולחת לעצמך. כשהשאלון באתר נפתח, לוחצים שם למעלה על "מילאת את השאלון בקובץ?" ומדביקים.</p>
+<label>הקוד שלך<textarea id="code" readonly spellcheck="false"></textarea></label><nav><button type="button" id="cp">להעתיק את הקוד</button><button type="button" class="b" id="ed2">חזרה לתשובות</button></nav><p id="cpn" role="status"></p><p class="h"><b>הקוד הוא התשובות שלך.</b> לא שולחים אותו לאף אחת, גם לא בקבוצה.</p></div>
+<div id="on"><label id="ul" hidden>הכתובת של הסוכנת שלך<input type="text" id="url" autocomplete="off" dir="ltr" inputmode="url" placeholder="my-agent.vercel.app"><small>הכתובת הקצרה מ-Vercel, מתוך Domains</small></label>
+<label>הסיסמה של הסוכנת<input type="password" id="pw" autocomplete="off" dir="ltr"></label>
+<p class="h">זו הסיסמה שהמצאת וכתבת ב-Vercel תחת AGENT_TOKEN.</p>
+<h2>זה נשמע כמוך?</h2><p class="h">הסוכנת תכתוב שלוש הודעות כמו שאת היום. לא נשמע כמוך? כותבים מה לתקן ובודקים שוב.</p>
+<div id="smp" aria-live="polite"></div>
+<label>מה לתקן? (לא חובה)<textarea id="fix" placeholder="למשל: אני כותבת הרבה יותר קצר, ובלי סימני קריאה"></textarea></label>
+<nav><button id="pv" type="button" class="b">לבדוק איך היא כותבת</button><button id="ed" type="button" class="b">חזרה לתשובות</button></nav>
+<h2 style="margin-top:34px">להיכנס לחדר</h2><p class="h">את הדמות שלך בגיל 100 לא רואים כאן. היא תומצא בהיכרות, מול כולן.</p>
+<label class="o" style="max-width:680px"><input type="checkbox" id="tch">אני המורה, לא תלמידה</label>
+<label>קוד החדר או הקישור מהמורה<input type="text" id="room" autocomplete="off" dir="ltr"></label>
+<nav><button id="cn" type="button">להכניס את הסוכנת לחדר</button></nav>
+<p id="ok" role="status"></p></div>
+<button id="cl" type="button" class="b" style="margin-top:26px">מחיקת התשובות מהדפדפן</button></section>
+<p class="n" id="nt">התשובות נשמרות בדפדפן הזה. כשנכנסים לחדר הן נשלחות לזירה מוצפנות, ורק הסוכנת שלך יכולה לפתוח אותן. ספק ה-AI מקבל אותן כדי לדבר בשמך. לא כותבים שם משפחה, טלפון או כתובת.</p>
+</div></main>
+<script src="knit.js"></script><script src="robots.js"></script>
+<script>
+{
+let Q=[],SL=[];
+const $=i=>document.getElementById(i),K='reunion2106v27';
+const HUB=/\/quiz$/.test(location.pathname);   // the same page on the arena's site: everything goes to her agent in a locked envelope
+const ids=q=>q.fields.flatMap(f=>f.kind==='scales'?f.pairs.map((_,i)=>f.id+i):[f.id]);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={i:0,a:{},end:false};
+const OFF=window.QUIZ_OFFLINE;   // the questionnaire as one file that works without internet: ends with a code to paste in the real page
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const v=id=>String(S.a[id]??'').trim();
+const filled=(f,id)=>!!v(id)||(f.kind==='choice'&&!!v(id+'_x'));
+const empty=q=>q.fields.flatMap(f=>(f.kind==='scales'?f.pairs.map((_,i)=>f.id+i):[f.id]).filter(id=>!filled(f,id)).concat(f.ask&&!v(f.id+'_x')?[f.id+'_x']:[]));
+const done=q=>q.optional?empty(q).length<q.fields.length:!empty(q).length;
+const lacking=()=>Q.map((q,n)=>q.optional||done(q)?0:n+1).filter(Boolean);
+const pics={},sq=(q,n,on)=>pics[n+''+on]??=Knit.knit(Knit.square(q.fields[0].id,n,on),12).toDataURL();
+let had=null;
+function blanket(){const now=Q.map(done);Q.forEach((q,n)=>{const b=$('q'+n),was=b.dataset.on===String(now[n]);
+ if(!was){b.dataset.on=now[n];b.innerHTML=`<img src="${sq(q,n,now[n])}" alt="">${now[n]?'':`<b>${n+1}</b>`}`;b.className=had&&now[n]?'new':''}
+ b.setAttribute('aria-label',`שאלה ${n+1}: ${q.title}${now[n]?', נענתה':''}`);!S.end&&n===S.i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});had=now}
+Knit.dress(document.body,'n',9);
+Knit.scene($('hero'),w=>w<620?52:46,w=>w<620?5:w<1000?6:8,(g,n,R,w)=>{const wide=n>125;Knit.stars(g,n,R-10);Knit.band(g,R-8);
+ const a=wide?34:2,z=w<620?15:14,y=w<620?[5,24]:[4,22];Knit.title(g,'מי תהיי',z,y[0],a,n-a);Knit.title(g,'בשנת 2106?',z,y[1],a,n-a);
+ if(wide){Knit.put(g,4,1,robotGrid(7,1));Knit.put(g,n-32,1,robotGrid(19,1))}});
+Knit.scene($('edge'),3,w=>w<620?6:9,(g,n)=>{for(let i=0;i<n;i++){g[0][i]='r';g[1][i]=i%4<2?'y':'r';g[2][i]='r'}});
+const field=f=>f.kind==='choice'?`<fieldset><legend>${esc(f.label)}</legend><div class="ch">${f.options.map((o,i)=>`<label class="o"><input type="${f.max>1?'checkbox':'radio'}" name="${f.id}" id="${f.id}-${i}" value="${i}">${esc(o)}</label>`).join('')}</div><label class="add">${f.ask?esc(f.ask)+'<small>משפט אחד מספיק. כאן באמת רואים מי את</small>':'להוסיף במילים שלך<small>לא חובה, אבל כל משפט שלך הופך את הסוכנת לדומה לך יותר</small>'}<input type="text" id="${f.id}_x" maxlength="300" autocomplete="off"></label></fieldset>`
+ :f.kind==='scales'?f.pairs.map((s,i)=>`<label class="s no"><span>${esc(s[0])}</span><span>${esc(s[1])}</span><input type="range" min="1" max="5" value="3" id="${f.id+i}" aria-label="${esc(s[0]+' מול '+s[1])}"></label>`).join('')+`<label>רוצה להוסיף משהו במילים שלך? (לא חובה)<input type="text" id="${f.id}_x" maxlength="300" autocomplete="off"></label>`
+ :`<label>${esc(f.label)}${f.kind==='area'?`<textarea id="${f.id}" maxlength="600"></textarea>`:`<input type="text" id="${f.id}" maxlength="${f.id==='name'?40:600}" autocomplete="off">`}</label>`;
+function draw(focus){
+ $('f').hidden=S.end;$('r').hidden=!S.end;blanket();save();
+ if(S.end){const m=lacking();if(OFF)$('code').value='REUNION2106.'+b64(new TextEncoder().encode(JSON.stringify(S.a)));$('cn').disabled=!!m.length;$('miss').textContent=m.length?`${OFF?'הקוד מוכן, אבל ':''}כדי להיכנס לחדר צריך להשלים את השאלות: ${m.join(', ')}. לוחצים על הריבוע ועונים.`:'כל התשובות כאן. אין עוד פסיפס כזה.';$('fix').value=S.a.fix??'';$('tch').checked=S.a.teacher==='1';$('ok').textContent='';if(focus)$('rt').focus();return}
+ const q=Q[S.i],g=q.fields.length>3&&q.fields.every(f=>f.kind==='text');
+ $('f').innerHTML=`<h2 tabindex="-1" id="qt">${esc(q.title)}</h2><p class="h">${esc(q.hint)}</p>${g?'<div class="two">':''}${q.fields.map(field).join('')}${g?'</div>':''}<p id="need" role="alert"></p><nav><button>${S.i===Q.length-1?'סיום':'לשאלה הבאה'}</button>${S.i?'<button type="button" class="b" id="bk">לשאלה הקודמת</button>':''}</nav>`;
+ q.fields.forEach(f=>{
+  if(f.kind==='scales')f.pairs.forEach((_,i)=>{const e=$(f.id+i);if(v(f.id+i)){e.value=v(f.id+i);e.parentNode.classList.remove('no')}}),$(f.id+'_x').value=S.a[f.id+'_x']??'';
+  else if(f.kind==='choice'){v(f.id).split(',').forEach(n=>{const e=n!==''&&$(f.id+'-'+n);if(e)e.checked=true});const e=$(f.id+'_x');e.value=S.a[f.id+'_x']??'';e.placeholder=f.placeholder??''}
+  else{const e=$(f.id);e.value=S.a[f.id]??'';e.placeholder=f.placeholder??''}});
+ if($('bk'))$('bk').onclick=()=>{S.i--;draw(1)};
+ if(focus)$('qt').focus()}
+function put(e){const x=e.target;if(!x.matches('input,textarea'))return;if(e.type==='click'&&x.type!=='range')return;
+ if(/radio|checkbox/.test(x.type)){const f=Q[S.i].fields.find(f=>f.id===x.name),on=[...document.getElementsByName(x.name)].filter(c=>c.checked);
+  if(on.length>f.max){x.checked=false;$('need').textContent=`אפשר לסמן עד ${f.max}. כדי להחליף, מורידים קודם סימון אחר.`;return}
+  S.a[x.name]=on.map(c=>c.value).join(',')}
+ else S.a[x.id]=x.value;
+ if($('need'))$('need').textContent='';if(x.type==='range')x.parentNode.classList.remove('no');save();blanket()}
+$('f').addEventListener('input',put);$('f').addEventListener('click',put);
+$('f').addEventListener('submit',e=>{e.preventDefault();const q=Q[S.i],m=q.optional?[]:empty(q);
+ if(m.length){$('need').textContent=q.fields[0].kind==='scales'?'צריך לגעת בכל הקווים. אלה שעוד לא נגעת בהם מופיעים בצבע חלש.':m.length>1?'חסרות עוד '+m.length+' תשובות בשאלה הזו.':'חסרה עוד תשובה אחת.';const e=$(m[0])||$(m[0]+'-0');if(e)e.focus();return}
+ S.i<Q.length-1?S.i++:S.end=true;draw(1)});
+$('tch').addEventListener('change',e=>{S.a.teacher=e.target.checked?'1':'';save()});
+$('fix').addEventListener('input',e=>{S.a.fix=e.target.value;save()});
+const b64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'משהו השתבש, שגיאה '+r.status);return d}
+async function sealed(path,body){const url=$('url').value.trim(),C=globalThis.crypto?.subtle,P={name:'ECDH',namedCurve:'P-256'},enc=t=>new TextEncoder().encode(t);
+ if(!url)throw new Error('חסרה הכתובת של הסוכנת שלך');if(!C)throw new Error('הדפדפן הזה ישן מדי. נסי בדפדפן אחר.');
+ const {key}=await post('api/box/key',{url}),mine=await C.generateKey(P,false,['deriveBits']),theirs=await C.importKey('raw',un(key),P,false,[]);
+ const aes=await C.importKey('raw',await C.digest('SHA-256',await C.deriveBits({name:'ECDH',public:theirs},mine.privateKey,256)),'AES-GCM',false,['encrypt','decrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12)),data=await C.encrypt({name:'AES-GCM',iv,additionalData:enc('to-agent')},aes,enc(JSON.stringify({path,...body})));
+ const a=await post('api/box',{url,epk:b64(await C.exportKey('raw',mine.publicKey)),iv:b64(iv),data:b64(data)});
+ const d=JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:un(a.iv),additionalData:enc('to-browser')},aes,un(a.data))));
+ if(!d.ok)throw new Error(typeof d.detail==='string'?d.detail:'משהו השתבש');return d.body}
+async function ask(path,body,btn,busy){const t=btn.textContent;btn.disabled=true;btn.textContent=busy;
+ try{return await(HUB?sealed:post)(path,{password:$('pw').value,answers:S.a,...body})}
+ finally{btn.disabled=false;btn.textContent=t}}
+$('pv').onclick=async e=>{const s=$('smp');s.textContent='';const put=t=>{const p=document.createElement('p');p.textContent=t;s.append(p)};
+ try{(await ask('preview',{},e.target,'כותבת…')).messages.forEach(put)}catch(x){put(x.message)}};
+$('cn').onclick=async e=>{const o=$('ok');o.textContent='';
+ try{const d=await ask('connect',{room:$('room').value},e.target,'נכנסת…');o.textContent='הסוכנת בחדר. ';const a=document.createElement('a');a.href=d.room;a.textContent='לראות את החדר';a.target='_blank';o.append(a)}catch(x){o.textContent=x.message}};
+if(HUB){$('ul').hidden=false;$('url').addEventListener('input',e=>{S.url=e.target.value;save()});const c=new URLSearchParams(location.search).get('room');if(c)$('room').value=c}
+if(OFF){$('off').hidden=false;$('on').hidden=true;$('imp').hidden=true;$('nt').textContent='הקובץ הזה עובד בלי אינטרנט ולא שולח כלום. התשובות נשארות בדפדפן הזה. לא כותבים שם משפחה, טלפון או כתובת.'}
+$('ed2').onclick=()=>$('ed').onclick();
+$('cp').onclick=async()=>{const c=$('code');c.focus();c.select();let ok=false;try{await navigator.clipboard.writeText(c.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}
+ $('cpn').textContent=ok?'הקוד הועתק. עכשיו מדביקים אותו במייל לעצמך ושומרים.':'הקוד מסומן. לוחצים Ctrl+C כדי להעתיק.'};
+let over=0;$('load').onclick=()=>{const o=$('ln');let a;
+ try{const m=$('paste').value.replace(/\s/g,'').match(/REUNION2106\.([A-Za-z0-9+\/=]+)/);a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(un(m[1])))}catch(e){o.textContent='הקוד לא שלם. מעתיקים שוב את כולו, מההתחלה ועד הסוף.';return}
+ const known=new Set(['fix','teacher',...Q.flatMap(q=>q.fields.flatMap(f=>[f.id+'_x',...(f.kind==='scales'?f.pairs.map((_,i)=>f.id+i):[f.id])]))]);
+ a=Object.fromEntries(Object.entries(a&&typeof a==='object'?a:{}).filter(([k,x])=>known.has(k)&&typeof x==='string').map(([k,x])=>[k,x.slice(0,600)]));
+ if(!Object.keys(a).length){o.textContent='לא מצאתי תשובות בקוד הזה.';return}
+ if(Object.keys(S.a).length&&!over){over=1;o.textContent='כבר יש כאן תשובות. לחיצה נוספת תחליף אותן.';return}
+ over=0;S={i:0,a,end:true,url:S.url};$('paste').value='';$('imp').open=false;o.textContent='';draw(1)};
+$('ed').onclick=()=>{S.end=false;S.i=0;draw(1)};
+let sure=0;$('cl').onclick=e=>{if(!sure){sure=1;e.target.textContent='למחוק הכול? לחיצה נוספת מוחקת';setTimeout(()=>{sure=0;$('cl').textContent='מחיקת התשובות'},5000);return}sure=0;S={i:0,a:{},end:false};$('url').value='';draw(1)};
+function build(){$('bl').innerHTML=Q.map((_,n)=>`<button type="button" id="q${n}"></button>`).join('');
+Q.forEach((_,n)=>$('q'+n).onclick=()=>{S.i=n;S.end=false;draw(1)})}
+function start(d){try{const o=d?.a?d:JSON.parse(localStorage.getItem(K));if(o?.a)S={i:Math.min(Math.max(o.i|0,0),Q.length-1),a:o.a,end:!!o.end,url:String(o.url??'')}}catch(e){}
+ $('url').value=S.url??'';if(!HUB||!Object.keys(S.a).length)return draw();
+ // many girls share this address, so on a shared computer the page asks whose answers these are before it shows them
+ $('whon').textContent=`יש כאן שאלון שמור${v('name')?' של '+v('name'):''}. זה שלך?`;$('who').hidden=false;$('f').hidden=true;$('bl').hidden=true;$('imp').hidden=true;
+ const go=()=>{$('who').hidden=true;$('imp').hidden=false;$('bl').hidden=false;draw(1)};$('yes').onclick=go;$('nope').onclick=()=>{S={i:0,a:{},end:false};$('url').value='';go()}}
+(OFF?Promise.resolve(OFF):fetch('questions.json').then(r=>r.json())).then(d=>{Q=d;$('cnt').textContent=Q.length+' שאלות קצרות. ';build();start()}).catch(()=>{$('f').textContent='השאלון לא נטען. רענני את הדף.'});
+}
+</script></body></html>

@@ -3,16 +3,17 @@
 ## 1. Supabase (פעם אחת)
 1. פתחי פרויקט חדש ב-supabase.com. לא להשתמש בפרויקט של השוק.
 2. SQL Editor ← הדביקי והריצי את `supabase/schema.sql`.
-3. Project Settings ← API: העתיקי את `Project URL` ואת מפתח ה-`service_role`. המפתח סודי: רק בשרת, לא בדפדפן ולא ב-git.
+3. Project Settings ← API Keys: העתיקי את ה-**Secret key** (מתחיל ב-`sb_secret_`). בפרויקט ישן אפשר גם את מפתח ה-`service_role`. המפתח סודי: רק ב-Vercel, לא בדפדפן ולא ב-git.
+4. העתיקי גם את ה-Project URL (`https://....supabase.co`).
 
 ## 2. הזירה ב-Vercel
-1. Add New Project ← ייבוא הריפו הזה. Framework: Other. את Root Directory משאירים ריק.
+1. Add New Project ← ייבוא הריפו הזה. מופיעה רשימה עם `student-agent` ו-`app`? לוחצים Import single project ליד **`app`**. ה-Root Directory הוא התיקייה הראשית (`./`), לא `student-agent`.
 2. Environment Variables:
    | משתנה | ערך |
    |---|---|
    | `ARENA_ADMIN_TOKEN` | סיסמה ארוכה שלך (מפתח המורה) |
    | `SUPABASE_URL` | ה-Project URL |
-   | `SUPABASE_SERVICE_KEY` | מפתח ה-service_role |
+   | `SUPABASE_SERVICE_KEY` | ה-Secret key |
 3. Deploy.
 4. **חשוב:** כתבי את כתובת הזירה (למשל `https://my-arena.vercel.app`) בקובץ `student-agent/arena_url.txt`, לפני שהבנות עושות Fork. בלי זה הסוכנות לא יודעות לאן להתחבר.
 

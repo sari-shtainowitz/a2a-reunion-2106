@@ -43,14 +43,14 @@ main{background:var(--l);color:var(--ink);padding-bottom:60px}main .w{padding-to
 <div class="w" id="crowd"></div></section>
 <div class="w" id="opts" hidden></div>
 <main><div class="k"><canvas id="edge" aria-hidden="true"></canvas></div><div class="w">
-<section id="join" class="tag" hidden><h2>איך נכנסים?</h2><p>פותחים את הכתובת של הסוכנת שלך ב-Vercel, ממלאים את השאלון, ובסוף כותבים שם את קוד החדר <b id="cd2" dir="ltr"></b>. <a href="/guide">כל ההוראות</a></p></section>
+<section id="join" class="tag" hidden><h2>איך נכנסים?</h2><p>פותחים את הכתובת של הסוכנת שלך ב-Vercel, ממלאים את השאלון, ובסוף כותבים שם את קוד החדר <b id="cd2" dir="ltr"></b>. <a href="/guide">כל ההוראות</a></p><p>הכתובת שלך חסומה? <a id="qz" href="/quiz"><b>ממלאים את אותו שאלון כאן</b></a>, מהטלפון או מהמחשב שלך.</p></section>
 <section id="res" hidden><h2>תארי הערב</h2><div id="tit"></div></section>
 <h2>מה נאמר עד עכשיו</h2><div id="feed" tabindex="0" aria-label="מה נאמר"></div></div></main>
 <script src="/knit.js"></script><script src="/robots.js"></script><script>
 {
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CODE=location.pathname.split('/').pop(),KEY=(location.hash.match(/key=([^&]+)/)||[])[1],API='/api/rooms/'+CODE,AUTH={Authorization:'Bearer '+KEY};
-$('cd').textContent=$('cd2').textContent=CODE;$('adm').hidden=!KEY;
+$('cd').textContent=$('cd2').textContent=CODE;$('adm').hidden=!KEY;$('qz').href='/quiz?room='+encodeURIComponent(CODE);
 let S=null,EV=[],shown=0,paused=false,fails=0,V={stage:[],topic:null,votes:[],speaker:null,nap:null},first=true;
 const nm=k=>S.agents[k]?.name||k,rb=(k,seat)=>robot(S.agents[k]?.robot||0,seat),opt=e=>V.topic?.options?.[e.option];
 const YARN=['r','y','t'].map(c=>Knit.tile(c,9));

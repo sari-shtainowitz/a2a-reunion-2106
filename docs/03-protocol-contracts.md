@@ -30,3 +30,6 @@ A2A גרסה 0.3.0: כרטיס סוכן ב-`/.well-known/agent-card.json`, ו-JS
 `Authorization: Bearer <key>` בכל הודעה.
 - **נכנסת:** `key = HMAC-SHA256(AGENT_TOKEN, "<room>:<from>")` ב-hex.
 - **יוצאת:** ה-`key` שבתדריך ליד כל סוכנת וליד הזירה.
+
+## השאלון בכתובת הזירה (`/quiz`)
+אותו דף כמו בסוכנת. הדפדפן מקבל את המפתח הציבורי של הסוכנת (`GET <agent>/box`, דרך `POST /api/box/key`), נועל את התשובות ואת הסיסמה (ECDH P-256 + AES-GCM) ושולח ל-`POST /api/box`. הזירה מעבירה את המעטפה ל-`POST <agent>/box` ולא שומרת אותה. גם התשובה חוזרת נעולה.

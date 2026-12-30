@@ -55,6 +55,12 @@ def guide(): return (ROOT / "guide.html").read_text(encoding="utf-8")
 @app.get("/room/{code}", response_class=HTMLResponse)
 def room_page(code: str): return (ROOT / "dashboard.html").read_text(encoding="utf-8")
 
+@app.get("/quiz", response_class=HTMLResponse)
+def quiz(): return (ROOT / "quiz.html").read_text(encoding="utf-8")
+
+@app.get("/questions.json")
+def questions(): return json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))
+
 @app.get("/font.css")
 def font_css(): return Response((ROOT / "font.css").read_text(encoding="utf-8"), media_type="text/css", headers={"Cache-Control": "public, max-age=604800"})
 
@@ -87,6 +93,36 @@ def _private_host(host):
     if host in ("localhost", "") or host.endswith((".local", ".internal", ".localhost")): return True
     try: return not ipaddress.ip_address(host).is_global
     except ValueError: return False
+
+def _check_url(url):
+    """Girls paste all kinds of addresses. Returns https://host, and refuses anything that is not a public site."""
+    local = bool(os.environ.get("ARENA_ALLOW_HTTP")); url = url.strip()
+    try: p = urllib.parse.urlparse(url if "://" in url else "https://" + url); host, port = p.hostname or "", p.port
+    except ValueError: host, port, p = "", None, urllib.parse.urlparse("")
+    if not local and (p.scheme != "https" or port or p.username or "." not in host or _private_host(host)): raise HTTPException(400, "הכתובת של הסוכנת לא נראית נכון. היא נראית ככה: https://my-agent.vercel.app")
+    return url.rstrip("/") if local else f"https://{host}"
+
+# ---- the questionnaire on this site (/quiz): carries locked envelopes between the browser and the agent, and keeps nothing ----
+async def _agent_box(url, body=None):
+    try:
+        async with httpx.AsyncClient(timeout=70) as c:
+            r = await (c.get(url + "/box") if body is None else c.post(url + "/box", json=body))
+    except httpx.HTTPError: raise HTTPException(502, "הסוכנת לא ענתה. בדקי את הכתובת ונסי שוב.")
+    if r.status_code in (404, 405): raise HTTPException(409, "אין בכתובת הזו סוכנת מעודכנת. בדקי את הכתובת. היא נכונה? בגיטהאב לוחצים Sync fork ואז Update branch, ומחכים שתי דקות.")
+    if r.status_code in (301, 302, 303, 307, 308, 401, 403): raise HTTPException(409, "הסוכנת נעולה. ב-Vercel, תחת Settings ואז Deployment Protection, מכבים את Vercel Authentication. כדאי גם לבדוק שזו הכתובת הקצרה, מתוך Domains.")
+    try: d = r.json(); out = {k: d[k] for k in (("key",) if body is None else ("iv", "data"))} if r.status_code == 200 else None
+    except (ValueError, KeyError, TypeError): out = None
+    if out and all(isinstance(v, str) and len(v) < 20_000 for v in out.values()): return out
+    raise HTTPException(502, "חסר AGENT_TOKEN ב-Vercel. מוסיפים אותו ועושים Redeploy." if r.status_code == 503 else "הסוכנת החזירה תשובה לא מובנת. רענני את הדף ונסי שוב.")
+
+@app.post("/api/box/key")
+async def box_key(body: dict): return await _agent_box(_check_url(str(body.get("url", ""))))
+
+@app.post("/api/box")
+async def box_send(body: dict):
+    b = {k: body.get(k) for k in ("epk", "iv", "data")}
+    if not all(isinstance(v, str) for v in b.values()) or sum(map(len, b.values())) > 300_000: raise HTTPException(400, "השאלון ארוך מדי")
+    return await _agent_box(_check_url(str(body.get("url", ""))), b)
 
 def rpc(data, text=""):
     parts = ([{"kind": "text", "text": text}] if text else []) + [{"kind": "data", "data": data}]
